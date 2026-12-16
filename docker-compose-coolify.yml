@@ -173,7 +173,12 @@ services:
         volume:
           subpath: NodeJS-Helper/nodejshelper
       - ./conf/scripts:/scripts:ro
-      - ./.env:/scripts/.env:ro
+      - type: bind
+        source: ./.env
+        target: /scripts/.env
+        read_only: true
+        bind:
+          create_host_path: false
       - ./conf/php/resque.ini:/usr/local/etc/php/conf.d/zz-lhc.ini:ro
       - ./Dockerfiles/php/cron/resque:/etc/cron.d:ro
     depends_on:
