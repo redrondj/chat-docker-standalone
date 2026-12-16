@@ -37,6 +37,7 @@ For a Git-based Coolify application, select the **Docker Compose** build strateg
 * **Base Directory:** `/`
 * **Docker Compose Location:** `/docker-compose-coolify.yml`
 * **Preserve repository during deployment:** enabled
+* **Advanced > Docker compose > Predefined network:** connect to the predefined network
 * Add the public domain to service `web` on internal port `80`; do not publish host port `80`.
   `LHC_PUBLIC_PORT` is not used by this Coolify-specific Compose file.
 
@@ -44,15 +45,20 @@ Set these variables in the Coolify application's **Environment Variables** befor
 deployment:
 
 * `LHC_SECRET_HASH` - a unique random value
-* `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` - unique database passwords
 * `LHC_NODE_JS_PORT=443` and `LHC_NODE_JS_SECURE=1` when using the Coolify HTTPS domain
+
+This Compose file expects MariaDB to be a separate Coolify database resource on the same
+destination. During the Live Helper Chat installation, use the database's internal hostname
+(not the full connection URL), port `3306`, database name, username, and password shown by that
+resource. Keep the application and database on the same Coolify destination and do not expose
+MariaDB publicly.
 
 `initialize-app-source` runs `install-nodejs.sh` and installs the PHP Composer dependencies before
 the application services. It initializes the named `app-source` volume with Live Helper Chat and
 its extensions, then sets the writable LHC directories to the PHP runtime owner. The script keeps
-existing checkouts and settings on later deployments. The database, Redis, and application source
-use named volumes so they survive Coolify's replaceable deployment directories. Do not remove
-these volumes when cleaning up containers.
+existing checkouts and settings on later deployments. Redis and application source use named
+volumes so they survive Coolify's replaceable deployment directories. Do not remove these volumes
+when cleaning up containers. The separate MariaDB resource manages its own data volume.
 
 The upstream repositories are cloned from their `master` branches only when `app-source` is empty.
 Updating this wrapper repository does not update those upstream checkouts automatically.

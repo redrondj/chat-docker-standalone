@@ -46,7 +46,6 @@ services:
       - ./conf/nginx/mime.types:/etc/nginx/mime.types:ro
       - ./conf/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      - db
       - php
       - php-cronjob
     networks:
@@ -180,8 +179,6 @@ services:
     depends_on:
       initialize-app-source:
         condition: service_completed_successfully
-      db:
-        condition: service_started
       redis:
         condition: service_started
     networks:
@@ -235,37 +232,10 @@ services:
       - code-network
     restart: always
 
-  db:
-    image: mariadb
-    ulimits:
-      nofile:
-        soft: 65535
-        hard: 65535
-    logging:
-      driver: json-file
-      options:
-        max-size: "50m"
-        max-file: "5"
-    env_file: .env.default
-    environment:
-      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in Coolify}"
-      MYSQL_DATABASE: "${MYSQL_DATABASE:-lhc}"
-      MYSQL_USER: "${MYSQL_USER:-lhc}"
-      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in Coolify}"
-      TZ: UTC
-    volumes:
-      - database-data:/var/lib/mysql
-    command:
-      - --innodb-buffer-pool-size=256M
-    networks:
-      - code-network
-    restart: always
-
 networks:
   code-network:
     driver: bridge
 
 volumes:
   app-source:
-  database-data:
   redis-data:
