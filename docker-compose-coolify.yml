@@ -175,7 +175,7 @@ services:
       - ./conf/scripts:/scripts:ro
       - type: bind
         source: ./.env
-        target: /scripts/.env
+        target: /etc/lhc-resque.env
         read_only: true
         bind:
           create_host_path: false

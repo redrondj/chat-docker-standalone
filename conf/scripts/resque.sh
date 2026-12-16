@@ -9,10 +9,10 @@ fi
 
 fileCron='/scripts/.enable-cron'
 
-# Cron jobs do not inherit docker env vars, so read worker count from mounted env file.
+# Cron jobs do not inherit Docker env vars, so read worker count from the mounted env file.
 workers_count=''
-if [ -f /scripts/.env ]; then
-    workers_count=$(sed -n 's/^LHC_RESQUE_WORKERS_COUNT=//p' /scripts/.env | head -n 1)
+if [ -f /etc/lhc-resque.env ]; then
+    workers_count=$(sed -n 's/^LHC_RESQUE_WORKERS_COUNT=//p' /etc/lhc-resque.env | head -n 1)
 fi
 
 case "$workers_count" in

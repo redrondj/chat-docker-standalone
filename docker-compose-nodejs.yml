@@ -101,7 +101,7 @@ services:
       - ./lhc-php-resque/lhcphpresque:/code/extension/lhcphpresque
       - ./NodeJS-Helper/nodejshelper:/code/extension/nodejshelper
       - ./conf/scripts:/scripts
-      - ./.env:/scripts/.env:ro
+      - ./.env:/etc/lhc-resque.env:ro
       - ./conf/php/resque.ini:/usr/local/etc/php/conf.d/zz-lhc.ini
       # live crontab - edit on the host, then `docker compose up -d` / restart the container
       - ./Dockerfiles/php/cron/resque:/etc/cron.d:ro
