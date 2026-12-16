@@ -30,6 +30,33 @@ This is dockerized version of Live Helper Chat. It includes these images
      * **Optional**. Run `docker compose -f docker-compose-standard.yml build --no-cache` to build from scratch. Build is optional. You might need it you are running on `linux/arm64` as I only provide `linux/amd64` architecture
      * Run `docker compose -f docker-compose-standard.yml pull && docker-compose -f docker-compose-standard.yml up`
 
+### Deploying with Coolify
+
+For a Git-based Coolify application, select the **Docker Compose** build strategy and use:
+
+* **Base Directory:** `/`
+* **Docker Compose Location:** `/docker-compose-coolify.yml`
+* **Preserve repository during deployment:** enabled
+* Add the public domain to service `web` on internal port `80`; do not publish host port `80`.
+  `LHC_PUBLIC_PORT` is not used by this Coolify-specific Compose file.
+
+Set these variables in the Coolify application's **Environment Variables** before the first
+deployment:
+
+* `LHC_SECRET_HASH` - a unique random value
+* `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` - unique database passwords
+* `LHC_NODE_JS_PORT=443` and `LHC_NODE_JS_SECURE=1` when using the Coolify HTTPS domain
+
+`initialize-app-source` runs `install-nodejs.sh` and installs the PHP Composer dependencies before
+the application services. It initializes the named `app-source` volume with Live Helper Chat and
+its extensions, then sets the writable LHC directories to the PHP runtime owner. The script keeps
+existing checkouts and settings on later deployments. The database, Redis, and application source
+use named volumes so they survive Coolify's replaceable deployment directories. Do not remove
+these volumes when cleaning up containers.
+
+The upstream repositories are cloned from their `master` branches only when `app-source` is empty.
+Updating this wrapper repository does not update those upstream checkouts automatically.
+
 ### PHP based images (php, php-cronjob, php-resque)
 
 All three images are built from the same `Dockerfiles/php/Dockerfile` using different build

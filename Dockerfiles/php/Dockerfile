@@ -53,6 +53,8 @@ FROM php:8.5-fpm AS runtime
 ARG DEBIAN_FRONTEND=noninteractive
 ENV TAG=4.76v
 
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+
 # Sury repo (for libc-client2007e) + Microsoft repo (for msodbcsql18 / mssql-tools18)
 RUN apt-get update && apt-get install -y --no-install-recommends wget gnupg lsb-release ca-certificates curl \
  && wget -qO - https://packages.sury.org/php/README.txt | bash \
