@@ -205,6 +205,9 @@ services:
     env_file: .env.default
     environment:
       LHC_SECRET_HASH: "${LHC_SECRET_HASH:?Set LHC_SECRET_HASH in Coolify}"
+      REDIS_HOST: lhc-redis
+      REDIS_PORT: "6379"
+      REDIS_PASS: ""
     depends_on:
       - redis
     networks:
@@ -234,7 +237,9 @@ services:
     volumes:
       - redis-data:/data
     networks:
-      - code-network
+      code-network:
+        aliases:
+          - lhc-redis
     restart: always
 
 networks:
